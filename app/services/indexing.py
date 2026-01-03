@@ -3,9 +3,10 @@ from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
+from langchain_openai import OpenAIEmbeddings
 
 
-# Summarization chain
+# Summarization
 chain = (
     {"doc": lambda x: x.page_content}
     | ChatPromptTemplate.from_template("Summarize the following document:\n\n{doc}")
@@ -22,15 +23,13 @@ def index_documents(documents: list[Document], vectorstore, docstore) -> list[st
 
     Args:
         documents: List of documents to index
-        vectorstore: Vector store instance (you'll create this)
-        docstore: Document store instance (you'll create this)
+        vectorstore: Vector store instance
+        docstore: Document store instance
 
     Returns:
         List of document IDs
     """
     doc_ids = [str(uuid.uuid4()) for _ in documents]
-
-    # Generate summaries
     summaries = chain.batch(documents, {"max_concurrency": 5})
 
     # Create summary documents with doc_id reference
@@ -38,6 +37,8 @@ def index_documents(documents: list[Document], vectorstore, docstore) -> list[st
         Document(page_content=summary, metadata={"doc_id": doc_id})
         for summary, doc_id in zip(summaries, doc_ids)
     ]
+
+    
 
     # TODO: Add summaries to vector store
     # vectorstore.add_documents(summary_docs)
